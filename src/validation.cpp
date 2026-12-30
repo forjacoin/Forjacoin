@@ -1287,8 +1287,8 @@ CAmount GetBlockSubsidy(int nHeight, const Consensus::Params& consensusParams)
     if (halvings >= 64)
         return 0;
 
-    CAmount nSubsidy = 50 * COIN;
-    // Subsidy is cut in half every 210,000 blocks which will occur approximately every 4 years.
+    CAmount nSubsidy = 5000000000LL;
+    // La recompensa se reduce a la mitad cada 210000 bloques.
     nSubsidy >>= halvings;
     return nSubsidy;
 }

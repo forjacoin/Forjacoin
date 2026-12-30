@@ -1,85 +1,62 @@
-Litecoin Core integration/staging tree
-=====================================
+# Forjacoin (FRJ)
 
-[![Build Status](https://travis-ci.org/litecoin-project/litecoin.svg?branch=master)](https://travis-ci.org/litecoin-project/litecoin)
+Forjacoin is a small proof-of-work coin with its own blockchain, launched on 26 December 2026. It is based on [Litecoin Core 0.21.5.8](https://github.com/litecoin-project/litecoin/tree/v0.21.5.8). No premine, no ICO, no token sale.
 
-https://litecoin.org
+- Website and downloads: https://forjacoin.com/moneda.php
+- Block explorer: https://forjacoin.com/explorador.php
 
-What is Litecoin?
-----------------
+## Specifications
 
-Litecoin is an experimental digital currency that enables instant payments to
-anyone, anywhere in the world. Litecoin uses peer-to-peer technology to operate
-with no central authority: managing transactions and issuing money are carried
-out collectively by the network. Litecoin Core is the name of open source
-software which enables the use of this currency.
+| | |
+|---|---|
+| Ticker | FRJ |
+| Algorithm | Scrypt (proof of work) |
+| Block time | 2 minutes |
+| Block reward | 50 FRJ, halved every 210,000 blocks |
+| Maximum supply | 20,999,949.9769 FRJ |
+| Premine | None |
+| Difficulty adjustment | Every 30 blocks |
+| Coinbase maturity | 20 blocks |
+| Addresses | Start with `F` or `frj1` |
+| P2P / RPC port | 28331 / 28332 (testnet 28333 / 28334) |
+| Public node | nodo.forjacoin.com |
+| Genesis block | `2712eb6391201c449c80d1b72a78e6f84dff6195e801f4d3e0d631f37267537a` |
 
-For more information, as well as an immediately useable, binary version of
-the Litecoin Core software, see [https://litecoin.org](https://litecoin.org).
+## What changed from Litecoin Core
 
-License
--------
+The first commit of this repository is the untouched Litecoin Core 0.21.5.8 source code. The second one holds every Forjacoin change, so you can review them all in a single diff: chain parameters, genesis block, ports, address prefixes, name and artwork. MWEB is not enabled on this chain.
 
-Litecoin Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
-information or see https://opensource.org/licenses/MIT.
+## Download
 
-Development Process
--------------------
+Get the Windows and Linux wallets from [Releases](../../releases) or from the [website](https://forjacoin.com/moneda.php), and compare the SHA-256 of the file with the published one. The Windows files are not digitally signed, so Windows may show a warning.
 
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/litecoin-project/litecoin/tags) are created
-regularly from release branches to indicate new official, stable release versions of Litecoin Core.
+## Build on Ubuntu 24.04
 
-The https://github.com/litecoin-project/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
+```bash
+sudo apt install build-essential libtool autotools-dev automake pkg-config bsdextrautils python3 \
+  libssl-dev libevent-dev libboost-dev libboost-system-dev libboost-filesystem-dev libboost-thread-dev \
+  libfmt-dev libdb5.3++-dev \
+  qtbase5-dev qttools5-dev qttools5-dev-tools
+./autogen.sh
+./configure --with-incompatible-bdb --disable-tests --disable-bench
+make -j"$(nproc)"
+```
 
-The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
-and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
+The programs are left in `src/` (`forjacoind`, `forjacoin-cli`) and `src/qt/` (`forjacoin-qt`). Add `--without-gui` to `./configure` and skip the last line of packages if you only need the node.
 
-The developer [mailing list](https://groups.google.com/forum/#!forum/litecoin-dev)
-should be used to discuss complicated or controversial changes before working
-on a patch set.
+## Run a node
 
-Developer IRC can be found on Freenode at #litecoin-dev.
+```bash
+./src/forjacoind -daemon
+./src/forjacoin-cli getblockchaininfo
+```
 
-Testing
--------
+Open TCP port 28331 to accept incoming connections. More nodes make the network stronger.
 
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
+## Things to know
 
-### Automated Testing
+The network is young and its hashrate is low, so it is not yet protected against a 51% attack. FRJ is not listed on any exchange and has no market price. Back up your wallet: nobody can recover it for you.
 
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled in configure) with: `make check`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
+## License
 
-There are also [regression and integration tests](/test), written
-in Python, that are run automatically on the build server.
-These tests can be run (if the [test dependencies](/test) are installed) with: `test/functional/test_runner.py`
-
-The Travis CI system makes sure that every pull request is built for Windows, Linux, and macOS, and that unit/sanity tests are run automatically.
-
-### Manual Quality Assurance (QA) Testing
-
-Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
-
-Translations
-------------
-
-We only accept translation fixes that are submitted through [Bitcoin Core's Transifex page](https://explore.transifex.com/bitcoin/bitcoin/).
-Translations are converted to Litecoin periodically.
-
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
-
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+MIT, see [COPYING](COPYING). Copyright of the original code belongs to the Bitcoin Core and Litecoin Core developers. Forjacoin is not affiliated with either project.
