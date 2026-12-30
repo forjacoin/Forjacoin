@@ -168,6 +168,12 @@ void WalletFrame::gotoOverviewPage()
         i.value()->gotoOverviewPage();
 }
 
+void WalletFrame::gotoMiningPage()
+{
+    for (WalletView* view : mapWalletViews)
+        view->gotoMiningPage();
+}
+
 void WalletFrame::gotoHistoryPage()
 {
     QMap<WalletModel*, WalletView*>::const_iterator i;

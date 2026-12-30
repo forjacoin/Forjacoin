@@ -5,7 +5,7 @@ Forjacoin is a small proof-of-work coin with its own blockchain, launched on 26 
 - Website and downloads: https://forjacoin.com/moneda.php
 - Block explorer: https://forjacoin.com/explorador.php
 
-> **Version 1.1 is a mandatory update before 3 January 2027, 18:00 UTC.** From that moment blocks use yespower instead of Scrypt, and the difficulty is set for every block. Coins and wallet files stay the same.
+> **Version 1.1 or later is a mandatory update before 3 January 2027, 18:00 UTC.** From that moment blocks use yespower instead of Scrypt, and the difficulty is set for every block. Coins and wallet files stay the same.
 
 ## Specifications
 
@@ -26,7 +26,7 @@ Forjacoin is a small proof-of-work coin with its own blockchain, launched on 26 
 
 ## What changed from Litecoin Core
 
-The first commit of this repository is the untouched Litecoin Core 0.21.5.8 source code. The second one holds the changes of version 1.0: chain parameters, genesis block, ports, address prefixes, name and artwork. The third one is version 1.1. You can review each of them as a single diff. MWEB is not enabled on this chain.
+The first commit of this repository is the untouched Litecoin Core 0.21.5.8 source code. The second one holds the changes of version 1.0: chain parameters, genesis block, ports, address prefixes, name and artwork. The next ones are versions 1.1 and 1.2. You can review each of them as a single diff. MWEB is not enabled on this chain.
 
 ### Version 1.1
 
@@ -37,6 +37,10 @@ The first commit of this repository is the untouched Litecoin Core 0.21.5.8 sour
 - A checkpoint protects the blocks up to 2,399.
 - A node that updates late leaves the old chain by itself. There is no need to download everything again.
 
+### Version 1.2
+
+- Mine tab in the wallet, to mine alone with the processor. It does not change the network rules, so it is optional for users of 1.1.
+
 ## Mine
 
 From the change on, use [cpuminer-opt](https://github.com/JayDDee/cpuminer-opt/releases) with these parameters:
@@ -45,7 +49,7 @@ From the change on, use [cpuminer-opt](https://github.com/JayDDee/cpuminer-opt/r
 cpuminer-avx2 -a yespower -N 2048 -R 8 -K Forjacoin -o stratum+tcp://POOL:PORT -u YOUR_ADDRESS -p x
 ```
 
-You can also mine from the wallet console with `generatetoaddress`.
+From version 1.2, the wallet can mine on its own: open the **Mine** tab, choose the cores and press the button. It never starts by itself.
 
 ## Download
 

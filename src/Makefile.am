@@ -203,6 +203,7 @@ BITCOIN_CORE_H = \
   memusage.h \
   merkleblock.h \
   miner.h \
+  solominer.h \
   mweb/mweb_db.h \
   mweb/mweb_miner.h \
   mweb/mweb_models.h \
@@ -359,6 +360,7 @@ libbitcoin_server_a_SOURCES = \
   interfaces/chain.cpp \
   interfaces/node.cpp \
   miner.cpp \
+  solominer.cpp \
   mweb/mweb_miner.cpp \
   mweb/mweb_node.cpp \
   net.cpp \
