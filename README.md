@@ -5,17 +5,19 @@ Forjacoin is a small proof-of-work coin with its own blockchain, launched on 26 
 - Website and downloads: https://forjacoin.com/moneda.php
 - Block explorer: https://forjacoin.com/explorador.php
 
+> **Version 1.1 is a mandatory update before 3 January 2027, 18:00 UTC.** From that moment blocks use yespower instead of Scrypt, and the difficulty is set for every block. Coins and wallet files stay the same.
+
 ## Specifications
 
 | | |
 |---|---|
 | Ticker | FRJ |
-| Algorithm | Scrypt (proof of work) |
+| Algorithm | yespower 1.0 (N=2048, r=8, key `Forjacoin`) from 3 January 2027, 18:00 UTC. Scrypt before that |
 | Block time | 2 minutes |
 | Block reward | 50 FRJ, halved every 210,000 blocks |
 | Maximum supply | 20,999,949.9769 FRJ |
 | Premine | None |
-| Difficulty adjustment | Every 30 blocks |
+| Difficulty adjustment | Every block with yespower (half-life of one hour). Every 30 blocks with Scrypt |
 | Coinbase maturity | 20 blocks |
 | Addresses | Start with `F` or `frj1` |
 | P2P / RPC port | 28331 / 28332 (testnet 28333 / 28334) |
@@ -24,7 +26,26 @@ Forjacoin is a small proof-of-work coin with its own blockchain, launched on 26 
 
 ## What changed from Litecoin Core
 
-The first commit of this repository is the untouched Litecoin Core 0.21.5.8 source code. The second one holds every Forjacoin change, so you can review them all in a single diff: chain parameters, genesis block, ports, address prefixes, name and artwork. MWEB is not enabled on this chain.
+The first commit of this repository is the untouched Litecoin Core 0.21.5.8 source code. The second one holds the changes of version 1.0: chain parameters, genesis block, ports, address prefixes, name and artwork. The third one is version 1.1. You can review each of them as a single diff. MWEB is not enabled on this chain.
+
+### Version 1.1
+
+- Blocks with a timestamp at or after 1798999200 (3 January 2027, 18:00 UTC) use [yespower](https://www.openwall.com/yespower/), a CPU-friendly proof of work.
+- Their difficulty is recalculated for every block, so a sudden gain or loss of hashrate no longer stalls the chain.
+- They cannot be more than 10 minutes in the future, and the chain cannot go back to Scrypt after the first of them.
+- Yespower work weighs 2^48 times more than Scrypt work, so Scrypt ASICs cannot replace the chain after the change.
+- A checkpoint protects the blocks up to 2,399.
+- A node that updates late leaves the old chain by itself. There is no need to download everything again.
+
+## Mine
+
+From the change on, use [cpuminer-opt](https://github.com/JayDDee/cpuminer-opt/releases) with these parameters:
+
+```
+cpuminer-avx2 -a yespower -N 2048 -R 8 -K Forjacoin -o stratum+tcp://POOL:PORT -u YOUR_ADDRESS -p x
+```
+
+You can also mine from the wallet console with `generatetoaddress`.
 
 ## Download
 

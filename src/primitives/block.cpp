@@ -10,6 +10,9 @@
 #include <util/strencodings.h>
 #include <crypto/common.h>
 #include <crypto/scrypt.h>
+#include <crypto/yespower/yespower.h>
+
+#include <cstdlib>
 
 uint256 CBlockHeader::GetHash() const
 {
@@ -20,6 +23,15 @@ uint256 CBlockHeader::GetPoWHash() const
 {
     uint256 thash;
     scrypt_1024_1_1_256(BEGIN(nVersion), BEGIN(thash));
+    return thash;
+}
+
+uint256 CBlockHeader::GetYespowerHash() const
+{
+    static const char* const key = "Forjacoin";
+    static const yespower_params_t params{YESPOWER_1_0, 2048, 8, (const uint8_t*)key, 9};
+    uint256 thash;
+    if (yespower_tls((const uint8_t*)BEGIN(nVersion), 80, &params, (yespower_binary_t*)BEGIN(thash))) abort(); // out of memory
     return thash;
 }
 

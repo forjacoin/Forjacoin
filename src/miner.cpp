@@ -34,12 +34,14 @@ int64_t UpdateTime(CBlockHeader* pblock, const Consensus::Params& consensusParam
 {
     int64_t nOldTime = pblock->nTime;
     int64_t nNewTime = std::max(pindexPrev->GetMedianTimePast()+1, GetAdjustedTime());
+    if (consensusParams.IsYespower(pindexPrev->GetBlockTime()))
+        nNewTime = std::max(nNewTime, consensusParams.nYespowerTime);
 
     if (nOldTime < nNewTime)
         pblock->nTime = nNewTime;
 
-    // Updating time can change work required on testnet:
-    if (consensusParams.fPowAllowMinDifficultyBlocks)
+    // Updating time can change work required on testnet and when yespower starts:
+    if (consensusParams.fPowAllowMinDifficultyBlocks || consensusParams.IsYespower(pblock->GetBlockTime()))
         pblock->nBits = GetNextWorkRequired(pindexPrev, pblock, consensusParams);
 
     return nNewTime - nOldTime;

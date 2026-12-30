@@ -477,6 +477,12 @@ crypto_libbitcoin_crypto_base_a_SOURCES = \
   crypto/scrypt.cpp \
   crypto/scrypt-sse2.cpp \
   crypto/scrypt.h \
+  crypto/yespower/yespower-opt.c \
+  crypto/yespower/yespower.h \
+  crypto/yespower/sha256.c \
+  crypto/yespower/sha256.h \
+  crypto/yespower/insecure_memzero.h \
+  crypto/yespower/sysendian.h \
   crypto/sha1.cpp \
   crypto/sha1.h \
   crypto/sha256.cpp \
@@ -778,7 +784,7 @@ CLEANFILES += wallet/test/*.gcda wallet/test/*.gcno
 CLEANFILES += zmq/*.gcda zmq/*.gcno
 CLEANFILES += obj/build.h
 
-EXTRA_DIST = $(CTAES_DIST)
+EXTRA_DIST = $(CTAES_DIST) crypto/yespower/yespower-platform.c crypto/yespower/README
 
 
 config/bitcoin-config.h: config/stamp-h1

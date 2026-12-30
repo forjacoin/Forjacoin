@@ -85,6 +85,11 @@ struct Params {
     BIP9Deployment vDeployments[MAX_VERSION_BITS_DEPLOYMENTS];
     /** Proof of work parameters */
     uint256 powLimit;
+    /** Blocks whose time is at or after this use yespower and a new difficulty for every block. */
+    int64_t nYespowerTime{std::numeric_limits<int64_t>::max()};
+    uint256 powLimitYespower;
+    uint32_t nYespowerStartBits{0};
+    bool IsYespower(int64_t nBlockTime) const { return nBlockTime >= nYespowerTime; }
     bool fPowAllowMinDifficultyBlocks;
     bool fPowNoRetargeting;
     int64_t nPowTargetSpacing;

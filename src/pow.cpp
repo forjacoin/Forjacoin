@@ -10,9 +10,49 @@
 #include <primitives/block.h>
 #include <uint256.h>
 
+#include <algorithm>
+
+/**
+ * New difficulty for every block (aserti3, in its step by step form): the target doubles for each hour
+ * that blocks run late and halves for each hour that they run early. A sudden loss of hashrate is
+ * corrected by the first slow block instead of having to wait for 30 of them.
+ */
+static unsigned int GetNextYespowerWork(const CBlockIndex* pindexLast, const Consensus::Params& params)
+{
+    static constexpr int64_t HALF_LIFE = 60 * 60;
+    if (!params.IsYespower(pindexLast->GetBlockTime()))
+        return params.nYespowerStartBits;
+    if (params.fPowNoRetargeting || !pindexLast->pprev || !params.IsYespower(pindexLast->pprev->GetBlockTime()))
+        return pindexLast->nBits;
+
+    const arith_uint256 limit = UintToArith256(params.powLimitYespower);
+    const int64_t late = pindexLast->GetBlockTime() - pindexLast->pprev->GetBlockTime() - params.nPowTargetSpacing;
+    if (late > 64 * HALF_LIFE) return limit.GetCompact();
+    const int64_t exponent = std::max<int64_t>(late, -64 * HALF_LIFE) * 65536 / HALF_LIFE;
+    const int64_t shifts = exponent >> 16;
+    const uint64_t frac = uint16_t(exponent);
+    const uint32_t factor = 65536 + ((195766423245049ull * frac + 971821376ull * frac * frac + 5127ull * frac * frac * frac + (1ull << 47)) >> 48);
+
+    arith_uint256 target;
+    target.SetCompact(pindexLast->nBits);
+    target >>= 16; // the target is never small enough for these bits to matter, and it cannot overflow
+    target *= factor;
+    if (shifts > 0) {
+        if (target.bits() + shifts > 255) return limit.GetCompact();
+        target <<= shifts;
+    } else {
+        target >>= -shifts;
+    }
+    if (target > limit) target = limit;
+    if (target == 0) target = 1;
+    return target.GetCompact();
+}
+
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params& params)
 {
     assert(pindexLast != nullptr);
+    if (params.IsYespower(pblock->GetBlockTime()) || params.IsYespower(pindexLast->GetBlockTime()))
+        return GetNextYespowerWork(pindexLast, params);
     unsigned int nProofOfWorkLimit = UintToArith256(params.powLimit).GetCompact();
 
     // Only change once per difficulty adjustment interval
@@ -85,6 +125,17 @@ unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nF
         bnNew = bnPowLimit;
 
     return bnNew.GetCompact();
+}
+
+bool CheckHeaderProofOfWork(const CBlockHeader& block, const Consensus::Params& params)
+{
+    if (!params.IsYespower(block.GetBlockTime()))
+        return CheckProofOfWork(block.GetPoWHash(), block.nBits, params);
+    bool negative, overflow;
+    arith_uint256 target;
+    target.SetCompact(block.nBits, &negative, &overflow);
+    if (negative || overflow || target == 0 || target > UintToArith256(params.powLimitYespower)) return false;
+    return UintToArith256(block.GetYespowerHash()) <= target;
 }
 
 bool CheckProofOfWork(uint256 hash, unsigned int nBits, const Consensus::Params& params)

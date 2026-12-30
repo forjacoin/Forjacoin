@@ -256,7 +256,7 @@ public:
     
     uint256 GetBlockPoWHash() const
     {
-        return GetBlockHeader().GetPoWHash();
+        return GetBlockHeader().GetPoWHash(); // Scrypt; see CheckHeaderProofOfWork()
     }
 
     int64_t GetBlockTime() const

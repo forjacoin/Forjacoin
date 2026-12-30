@@ -64,7 +64,11 @@ static UniValue GetNetworkHashPS(int lookup, int height) {
     CBlockIndex *pb0 = pb;
     int64_t minTime = pb0->GetBlockTime();
     int64_t maxTime = minTime;
+    // Scrypt and yespower work cannot be added together
+    const Consensus::Params& consensus = Params().GetConsensus();
+    const bool yespower = consensus.IsYespower(pb->GetBlockTime());
     for (int i = 0; i < lookup; i++) {
+        if (yespower && !consensus.IsYespower(pb0->pprev->GetBlockTime())) break;
         pb0 = pb0->pprev;
         int64_t time = pb0->GetBlockTime();
         minTime = std::min(time, minTime);
@@ -78,7 +82,7 @@ static UniValue GetNetworkHashPS(int lookup, int height) {
     arith_uint256 workDiff = pb->nChainWork - pb0->nChainWork;
     int64_t timeDiff = maxTime - minTime;
 
-    return workDiff.getdouble() / timeDiff;
+    return (yespower ? workDiff >> 48 : workDiff).getdouble() / timeDiff;
 }
 
 static RPCHelpMan getnetworkhashps()
@@ -116,7 +120,7 @@ static bool GenerateBlock(ChainstateManager& chainman, CBlock& block, uint64_t& 
 
     CChainParams chainparams(Params());
 
-    while (max_tries > 0 && block.nNonce < std::numeric_limits<uint32_t>::max() && !CheckProofOfWork(block.GetPoWHash(), block.nBits, chainparams.GetConsensus()) && !ShutdownRequested()) {
+    while (max_tries > 0 && block.nNonce < std::numeric_limits<uint32_t>::max() && !CheckHeaderProofOfWork(block, chainparams.GetConsensus()) && !ShutdownRequested()) {
         ++block.nNonce;
         --max_tries;
     }
@@ -534,7 +538,7 @@ static RPCHelpMan getblocktemplate()
                             {"rules", RPCArg::Type::ARR, RPCArg::Optional::NO, "A list of strings",
                                 {
                                     {"segwit", RPCArg::Type::STR, RPCArg::Optional::NO, "(literal) indicates client side segwit support"},
-                                    {"mweb", RPCArg::Type::STR, RPCArg::Optional::NO, "(literal) indicates client side MWEB support"},
+                                    {"mweb", RPCArg::Type::STR, RPCArg::Optional::NO, "(literal) accepted, but not needed on this chain"},
                                     {"str", RPCArg::Type::STR, RPCArg::Optional::OMITTED, "other client side supported softfork deployment"},
                                 },
                                 },
@@ -583,6 +587,7 @@ static RPCHelpMan getblocktemplate()
                             {
                                 {RPCResult::Type::STR, "value", "A way the block template may be changed, e.g. 'time', 'transactions', 'prevblock'"},
                             }},
+                        {RPCResult::Type::STR, "powalgo", "The proof of work of this block, scrypt or yespower"},
                         {RPCResult::Type::STR_HEX, "noncerange", "A range of valid nonces"},
                         {RPCResult::Type::NUM, "sigoplimit", "limit of sigops in blocks"},
                         {RPCResult::Type::NUM, "sizelimit", "limit of block size"},
@@ -729,8 +734,8 @@ static RPCHelpMan getblocktemplate()
     }
 
     // GBT must be called with 'segwit' and 'mweb' sets in the rules
-    if (setClientRules.count("segwit") != 1 || setClientRules.count("mweb") != 1) {
-        throw JSONRPCError(RPC_INVALID_PARAMETER, "getblocktemplate must be called with the segwit & mweb rule sets (call with {\"rules\": [\"mweb\", \"segwit\"]})");
+    if (setClientRules.count("segwit") != 1) { // MWEB is never active on this chain
+        throw JSONRPCError(RPC_INVALID_PARAMETER, "getblocktemplate must be called with the segwit rule set (call with {\"rules\": [\"segwit\"]})");
     }
 
     // Update block
@@ -883,7 +888,10 @@ static RPCHelpMan getblocktemplate()
     result.pushKV("coinbasevalue", (int64_t)pblock->vtx[0]->vout[0].nValue);
     result.pushKV("longpollid", ::ChainActive().Tip()->GetBlockHash().GetHex() + ToString(nTransactionsUpdatedLast));
     result.pushKV("target", hashTarget.GetHex());
-    result.pushKV("mintime", (int64_t)pindexPrev->GetMedianTimePast()+1);
+    const bool yespower = consensusParams.IsYespower(pblock->GetBlockTime());
+    const int64_t mintime = (int64_t)pindexPrev->GetMedianTimePast()+1;
+    result.pushKV("mintime", yespower ? std::max(mintime, consensusParams.nYespowerTime) : mintime);
+    result.pushKV("powalgo", yespower ? "yespower" : "scrypt");
     result.pushKV("mutable", aMutable);
     result.pushKV("noncerange", "00000000ffffffff");
     int64_t nSigOpLimit = MAX_BLOCK_SIGOPS_COST;

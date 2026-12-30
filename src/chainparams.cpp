@@ -113,12 +113,16 @@ public:
         m_assumed_chain_state_size = 1;
 
         genesis = CreateGenesisBlock(1798319029, 32292, 0x1f00ffff, 1, 5000000000LL);
+        consensus.nYespowerTime = 1798999200;
+        consensus.powLimitYespower = uint256S("0007ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
+        consensus.nYespowerStartBits = 0x1e1fff11;
         consensus.hashGenesisBlock = genesis.GetHash();
         assert(consensus.hashGenesisBlock == uint256S("0x2712eb6391201c449c80d1b72a78e6f84dff6195e801f4d3e0d631f37267537a"));
         assert(genesis.hashMerkleRoot == uint256S("0x5743f5eb97b94d334e9e295eb62f5d0cae4c374ed354242203bafe5aca829e7a"));
 
         vSeeds.clear();
         vSeeds.emplace_back("nodo.forjacoin.com");
+        vSeeds.emplace_back("nodo2.forjacoin.com");
         vFixedSeeds = std::vector<uint8_t>{};
 
         base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,35);
@@ -139,6 +143,7 @@ public:
         checkpointData = {
             {
                 {0, uint256S("0x2712eb6391201c449c80d1b72a78e6f84dff6195e801f4d3e0d631f37267537a")},
+                {2399, uint256S("0x34a4588dd5423732d6be8953c710f97a226f0e69d426bb5abbc380fe10a80eef")},
             }
         };
 
@@ -196,6 +201,9 @@ public:
         m_assumed_chain_state_size = 1;
 
         genesis = CreateGenesisBlock(1798319030, 7083, 0x1f00ffff, 1, 5000000000LL);
+        consensus.nYespowerTime = genesis.nTime + 1;
+        consensus.powLimitYespower = uint256S("0007ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
+        consensus.nYespowerStartBits = 0x1e1fff11;
         consensus.hashGenesisBlock = genesis.GetHash();
         assert(consensus.hashGenesisBlock == uint256S("0x995b65464653994670d29d83fa2b4feec2b082308d710b76000384dd11208e84"));
         assert(genesis.hashMerkleRoot == uint256S("0x5743f5eb97b94d334e9e295eb62f5d0cae4c374ed354242203bafe5aca829e7a"));
@@ -285,6 +293,9 @@ public:
         UpdateActivationParametersFromArgs(args);
 
         genesis = CreateGenesisBlock(1798319031, 0, 0x207fffff, 1, 5000000000LL);
+        consensus.nYespowerTime = genesis.nTime + 1;
+        consensus.powLimitYespower = uint256S("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
+        consensus.nYespowerStartBits = 0x207fffff;
         consensus.hashGenesisBlock = genesis.GetHash();
         assert(consensus.hashGenesisBlock == uint256S("0x1566fef72ac231bf4d2a0a0fe9519c632cba987f69915b2a23cc6bf5323983b8"));
         assert(genesis.hashMerkleRoot == uint256S("0x5743f5eb97b94d334e9e295eb62f5d0cae4c374ed354242203bafe5aca829e7a"));

@@ -1737,6 +1737,33 @@ bool AppInitMain(const util::Ref& context, NodeContext& node, interfaces::BlockA
                 break; // out of the chainstate activation do-while
             }
 
+            // Someone who updates late may hold blocks that the old rules accepted after yespower had started
+            if (!fReset) {
+                const Consensus::Params& consensus = chainparams.GetConsensus();
+                std::vector<CBlockIndex*> old_chain;
+                {
+                    LOCK(cs_main);
+                    for (const std::pair<const uint256, CBlockIndex*>& item : chainman.BlockIndex()) {
+                        CBlockIndex* pindex = item.second;
+                        if (pindex->pprev && consensus.IsYespower(pindex->GetBlockTime()) && !consensus.IsYespower(pindex->pprev->GetBlockTime()) &&
+                            pindex->nBits != consensus.nYespowerStartBits && !(pindex->nStatus & BLOCK_FAILED_MASK)) old_chain.push_back(pindex);
+                    }
+                }
+                bool failed_leave{false};
+                for (CBlockIndex* pindex : old_chain) {
+                    LogPrintf("Leaving the old Scrypt chain at height %d\n", pindex->nHeight);
+                    BlockValidationState state;
+                    if (!InvalidateBlock(state, chainparams, pindex)) {
+                        strLoadError = _("Unable to rewind the database to a pre-fork state. "
+                                         "You will need to redownload the blockchain");
+                        failed_leave = true;
+                        break;
+                    }
+                }
+                if (failed_leave) break;
+                if (!old_chain.empty()) ::ChainstateActive().ForceFlushStateToDisk();
+            }
+
             bool failed_verification = false;
 
             try {
